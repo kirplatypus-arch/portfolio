@@ -9,69 +9,19 @@ import {
   Pencil,
   Plus,
   Search,
-  Sparkles,
   Upload,
   X,
 } from "lucide-react";
 
 const DATABASE_NAME = "fieldnotes-portfolio";
 const STORE_NAME = "publications";
-
-const starterWorks = [
-  {
-    id: "starter-quiet-hours",
-    title: "Quiet Hours",
-    category: "Art direction",
-    year: "2025",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1200&q=85",
-    size: "portrait",
-  },
-  {
-    id: "starter-soft-forms",
-    title: "Soft Forms",
-    category: "Still life",
-    year: "2025",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1200&q=85",
-    size: "landscape",
-  },
-  {
-    id: "starter-slow-living",
-    title: "A Slower Kind of Living",
-    category: "Film",
-    year: "2024",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
-    size: "landscape",
-  },
-  {
-    id: "starter-material-study",
-    title: "Material Study No. 04",
-    category: "Photography",
-    year: "2024",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1490312278390-ab64016e0aa9?auto=format&fit=crop&w=1200&q=85&sat=-35",
-    size: "portrait",
-  },
-  {
-    id: "starter-between-lines",
-    title: "Between the Lines",
-    category: "Editorial",
-    year: "2024",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1200&q=85",
-    size: "portrait",
-  },
-  {
-    id: "starter-golden-hour",
-    title: "The Golden Hour",
-    category: "Photography",
-    year: "2023",
-    type: "image",
-    src: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
-    size: "landscape",
-  },
+const SAMPLE_PUBLICATION_IDS = [
+  "starter-quiet-hours",
+  "starter-soft-forms",
+  "starter-slow-living",
+  "starter-material-study",
+  "starter-between-lines",
+  "starter-golden-hour",
 ];
 
 function openDatabase() {
@@ -95,6 +45,17 @@ function requestResult(request) {
 async function getPublications(db) {
   const transaction = db.transaction(STORE_NAME, "readonly");
   return requestResult(transaction.objectStore(STORE_NAME).getAll());
+}
+
+async function removeSamplePublications(db) {
+  const transaction = db.transaction(STORE_NAME, "readwrite");
+  const store = transaction.objectStore(STORE_NAME);
+  SAMPLE_PUBLICATION_IDS.forEach((id) => store.delete(id));
+  await new Promise((resolve, reject) => {
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
 }
 
 async function savePublication(db, publication) {
@@ -133,17 +94,8 @@ function App() {
     async function loadPortfolio() {
       try {
         openedDb = await openDatabase();
-        let publications = await getPublications(openedDb);
-        if (publications.length === 0) {
-          const transaction = openedDb.transaction(STORE_NAME, "readwrite");
-          const store = transaction.objectStore(STORE_NAME);
-          starterWorks.forEach((work) => store.put(work));
-          await new Promise((resolve, reject) => {
-            transaction.oncomplete = resolve;
-            transaction.onerror = () => reject(transaction.error);
-          });
-          publications = starterWorks;
-        }
+        await removeSamplePublications(openedDb);
+        const publications = await getPublications(openedDb);
 
         if (!isMounted) {
           openedDb.close();
@@ -334,22 +286,30 @@ function App() {
 
       <section className="hero" id="home">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> INDEPENDENT CREATIVE PORTFOLIO</div>
-          <h1>A collection of<br />things made with <em>intention.</em></h1>
+          <div className="eyebrow"><span className="eyebrow-dot" /> YOUR VERY OWN CREATIVE CORNER</div>
+          <h1>A space for<br />things made <em>by you.</em></h1>
           <div className="hero-bottom">
-            <p>A little corner of the internet for the work, ideas, and in-between moments worth keeping.</p>
+            <p>Your projects, your images, your films. A growing collection of the things you’ve made along the way.</p>
             <a className="text-link" href="#work">Explore selected work <ArrowDown size={15} /></a>
           </div>
         </div>
-        <div className="hero-visual" aria-label="A warm, sunlit still life">
-          <img
-            src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1500&q=90"
-            alt="Sunlit creative workspace with flowers and books"
-          />
-          <div className="hero-stamp"><span>MADE SLOWLY</span><span>KEPT FOREVER</span><Sparkles size={14} /></div>
-          <div className="hero-caption"><span>01 / 06</span><span>SELECTED MOMENTS, 2023—25</span></div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="hero-art-top"><span>THE CREATIVE ARCHIVE</span><span>EST. WHENEVER</span></div>
+          <div className="art-orbit art-orbit-one" />
+          <div className="art-orbit art-orbit-two" />
+          <div className="art-spark">✳</div>
+          <div className="art-card art-card-back">
+            <span>MAKE</span><span>ROOM</span>
+            <i />
+          </div>
+          <div className="art-card art-card-front">
+            <span className="art-card-kicker">A COLLECTION OF</span>
+            <strong>Good<br />things <em>made.</em></strong>
+            <span className="art-card-footer">ALL YOURS, ALL HERE <ArrowRight size={13} /></span>
+          </div>
+          <div className="hero-art-note">A LITTLE BIT OF EVERYTHING<br />ALL MADE BY YOU</div>
         </div>
-        <div className="hero-index">SCROLL TO WANDER <ArrowDown size={12} /></div>
+        <div className="hero-index">SCROLL TO YOUR WORK <ArrowDown size={12} /></div>
       </section>
 
       <section className="work-section" id="work">
@@ -418,9 +378,9 @@ function App() {
           </div>
         ) : (
           <div className="empty-state">
-            <div className="empty-icon"><Search size={21} /></div>
-            <h3>No projects found</h3>
-            <p>Try a different search or category—or add a new piece to your archive.</p>
+            <div className="empty-icon">{works.length ? <Search size={21} /> : <ImagePlus size={21} />}</div>
+            <h3>{works.length ? "No projects found" : "Your work, front and center."}</h3>
+            <p>{works.length ? "Try a different search or category—or add a new piece to your archive." : "Add your first image or video to start your collection. Only your creations appear here."}</p>
             <button className="button button-dark" onClick={openCreateModal}><Plus size={16} /> Add a project</button>
           </div>
         )}
