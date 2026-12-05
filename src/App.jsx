@@ -51,8 +51,12 @@ async function removeSamplePublications(db) {
   const transaction = db.transaction(STORE_NAME, "readwrite");
   const store = transaction.objectStore(STORE_NAME);
   SAMPLE_PUBLICATION_IDS.forEach((id) => store.delete(id));
-  await new Promise((resolve, reject) => {
-    transaction.oncomplete = resolve;
+  await transactionDone(transaction);
+}
+
+function transactionDone(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);
   });
@@ -60,12 +64,14 @@ async function removeSamplePublications(db) {
 
 async function savePublication(db, publication) {
   const transaction = db.transaction(STORE_NAME, "readwrite");
-  await requestResult(transaction.objectStore(STORE_NAME).put(publication));
+  transaction.objectStore(STORE_NAME).put(publication);
+  await transactionDone(transaction);
 }
 
 async function deletePublication(db, id) {
   const transaction = db.transaction(STORE_NAME, "readwrite");
-  await requestResult(transaction.objectStore(STORE_NAME).delete(id));
+  transaction.objectStore(STORE_NAME).delete(id);
+  await transactionDone(transaction);
 }
 
 function App() {
@@ -130,6 +136,10 @@ function App() {
     () => ["All work", ...new Set(works.map((work) => work.category))],
     [works],
   );
+
+  useEffect(() => {
+    if (!categories.includes(activeFilter)) setActiveFilter("All work");
+  }, [categories, activeFilter]);
 
   const visibleWorks = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
@@ -206,6 +216,15 @@ function App() {
     }
     if (!editingId && !selectedFile) {
       setError("Choose an image or video to publish.");
+      return;
+    }
+
+    if (!formTitle.trim()) {
+      setError("Give your publication a name.");
+      return;
+    }
+    if (formYear.length !== 4) {
+      setError("Enter the year as four digits.");
       return;
     }
 
