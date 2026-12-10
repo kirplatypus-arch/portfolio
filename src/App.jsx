@@ -119,6 +119,7 @@ function App() {
   const [isCustomCategory, setIsCustomCategory] = useState(false);
   const [formYear, setFormYear] = useState(String(new Date().getFullYear()));
   const [formDescription, setFormDescription] = useState("");
+  const [formCreator, setFormCreator] = useState("");
   const fileInputRef = useRef(null);
   const objectUrlsRef = useRef(new Set());
 
@@ -187,7 +188,7 @@ function App() {
         (mediaFilter === "Websites" && work.type === "website");
       const matchesSearch =
         !normalizedSearch ||
-        `${work.title} ${work.category} ${work.year} ${work.siteUrl || ""}`.toLowerCase().includes(normalizedSearch);
+        `${work.title} ${work.category} ${work.year} ${work.creator || ""} ${work.siteUrl || ""}`.toLowerCase().includes(normalizedSearch);
       return matchesCategory && matchesMedia && matchesSearch;
     }).sort((a, b) => {
       if (sortOrder === "oldest") return a.year.localeCompare(b.year) || a.title.localeCompare(b.title);
@@ -212,6 +213,7 @@ function App() {
     setIsCustomCategory(false);
     setFormYear(String(new Date().getFullYear()));
     setFormDescription("");
+    setFormCreator("");
     setSelectedFile(null);
     setSitePreviewUrl("");
     setSelectedSitePreview(null);
@@ -230,6 +232,7 @@ function App() {
     setIsCustomCategory(!DEFAULT_CATEGORIES.includes(work.category));
     setFormYear(work.year);
     setFormDescription(work.description || "");
+    setFormCreator(work.creator || "");
     setProjectKind(work.type === "website" ? "website" : "media");
     setSiteUrl(work.siteUrl || "");
     setSelectedFile(null);
@@ -341,6 +344,7 @@ function App() {
       category: formCategory.trim(),
       year: formYear.trim(),
       description: formDescription.trim(),
+      creator: formCreator.trim(),
       type: projectKind === "website" ? "website" : fileIsVideo ? "video" : "image",
       size: existing?.size || (works.length % 3 === 0 ? "landscape" : "portrait"),
       ...(projectKind === "website"
@@ -599,7 +603,11 @@ function App() {
                   )}
                 </div>
                 <div className="work-meta">
-                  <div><h3>{work.title}</h3><p>{work.category}</p></div>
+                  <div>
+                    <h3>{work.title}</h3>
+                    <p>{work.category}</p>
+                    {work.creator && <p className="work-creator">Created by {work.creator}</p>}
+                  </div>
                   <span className="work-year">{work.year}</span>
                 </div>
                 {work.description && <p className="work-description">{work.description}</p>}
@@ -757,6 +765,10 @@ function App() {
                 <span>Publication name <b>*</b></span>
                 <input autoFocus required maxLength={80} value={formTitle} onChange={(event) => setFormTitle(event.target.value)} placeholder="Give this piece a name" />
               </label>
+              <label className="form-field">
+                <span>Creator name <small>OPTIONAL</small></span>
+                <input maxLength={80} value={formCreator} onChange={(event) => setFormCreator(event.target.value)} placeholder="Name of the creator" />
+              </label>
               <div className="form-row">
                 <label className="form-field">
                   <span>Category</span>
@@ -814,7 +826,11 @@ function App() {
         >
           <section className="lightbox" role="dialog" aria-modal="true" aria-label={`${viewingWork.title} preview`}>
             <div className="lightbox-header">
-              <div><h2>{viewingWork.title}</h2><p>{viewingWork.category} · {viewingWork.year}</p></div>
+              <div>
+                <h2>{viewingWork.title}</h2>
+                <p>{viewingWork.category} · {viewingWork.year}</p>
+                {viewingWork.creator && <p>Created by {viewingWork.creator}</p>}
+              </div>
               <button className="modal-close" onClick={() => setViewingWork(null)} aria-label="Close preview"><X size={20} /></button>
             </div>
             {viewingWork.type === "website" ? (
