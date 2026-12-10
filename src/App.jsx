@@ -578,13 +578,25 @@ function App() {
                     <button aria-label={`Edit ${work.title}`} onClick={() => openEditModal(work)}><Pencil size={15} /></button>
                     <button aria-label={`Delete ${work.title}`} onClick={() => handleDelete(work)}><X size={15} /></button>
                   </div>
-                  <button
-                    className="work-overlay"
-                    onClick={() => setViewingWork(work)}
-                    aria-label={`View ${work.title} larger`}
-                  >
-                    <span>VIEW LARGER</span><ArrowRight size={16} />
-                  </button>
+                  {work.type === "website" && normalizeWebsiteUrl(work.siteUrl) ? (
+                    <a
+                      className="work-overlay website-open-overlay"
+                      href={normalizeWebsiteUrl(work.siteUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${work.title} in a new tab`}
+                    >
+                      <span>OPEN FULL SITE</span><ExternalLink size={16} />
+                    </a>
+                  ) : (
+                    <button
+                      className="work-overlay"
+                      onClick={() => setViewingWork(work)}
+                      aria-label={`View ${work.title} larger`}
+                    >
+                      <span>VIEW LARGER</span><ArrowRight size={16} />
+                    </button>
+                  )}
                 </div>
                 <div className="work-meta">
                   <div><h3>{work.title}</h3><p>{work.category}</p></div>
