@@ -5,6 +5,8 @@ import {
   ArrowUpDown,
   Check,
   Clapperboard,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Globe2,
   Images,
@@ -120,6 +122,7 @@ function App() {
   const [formYear, setFormYear] = useState(String(new Date().getFullYear()));
   const [formDescription, setFormDescription] = useState("");
   const [formCreator, setFormCreator] = useState("");
+  const [featuredIndex, setFeaturedIndex] = useState(0);
   const fileInputRef = useRef(null);
   const objectUrlsRef = useRef(new Set());
 
@@ -196,6 +199,18 @@ function App() {
       return b.year.localeCompare(a.year) || a.title.localeCompare(b.title);
     });
   }, [works, activeFilter, mediaFilter, search, sortOrder]);
+
+  const featuredWorks = useMemo(
+    () => works.filter((work) => (
+      work.type === "website"
+        ? Boolean(normalizeWebsiteUrl(work.siteUrl))
+        : Boolean(work.src)
+    )),
+    [works],
+  );
+  const featuredWork = featuredWorks.length
+    ? featuredWorks[featuredIndex % featuredWorks.length]
+    : null;
 
   useEffect(() => {
     if (!viewingWork) return undefined;
@@ -446,22 +461,83 @@ function App() {
             <a className="text-link" href="#work">Explore selected work <ArrowDown size={15} /></a>
           </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-art-top"><span>THE CREATIVE ARCHIVE</span><span>EST. WHENEVER</span></div>
-          <div className="art-orbit art-orbit-one" />
-          <div className="art-orbit art-orbit-two" />
-          <div className="botanical-mark"><Leaf size={46} /><Leaf size={31} /></div>
-          <div className="art-spark">✳</div>
-          <div className="art-card art-card-back">
-            <span>MAKE</span><span>ROOM</span>
-            <i />
-          </div>
-          <div className="art-card art-card-front">
-            <span className="art-card-kicker">A COLLECTION OF</span>
-            <strong>Good<br />things <em>made.</em></strong>
-            <span className="art-card-footer">ALL YOURS, ALL HERE <ArrowRight size={13} /></span>
-          </div>
-          <div className="hero-art-note">A LITTLE BIT OF EVERYTHING<br />ALL MADE BY YOU</div>
+        <div className="hero-art" role="region" aria-roledescription="carousel" aria-label="Featured creations">
+          {featuredWork ? (
+            <>
+              <div
+                className="hero-project-slide"
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${featuredIndex % featuredWorks.length + 1} of ${featuredWorks.length}: ${featuredWork.title}`}
+              >
+                <div className="hero-project-media">
+                  {featuredWork.type === "website" ? (
+                    featuredWork.previewSrc ? (
+                      <img src={featuredWork.previewSrc} alt={`Screenshot preview of ${featuredWork.title}`} />
+                    ) : (
+                      <iframe
+                        src={normalizeWebsiteUrl(featuredWork.siteUrl)}
+                        title={`Live preview of ${featuredWork.title}`}
+                        loading="lazy"
+                        sandbox="allow-scripts"
+                        referrerPolicy="no-referrer"
+                        tabIndex={-1}
+                      />
+                    )
+                  ) : featuredWork.type === "video" ? (
+                    <video
+                      src={featuredWork.src}
+                      controls
+                      muted
+                      playsInline
+                      preload="metadata"
+                      aria-label={`Play ${featuredWork.title}`}
+                    />
+                  ) : (
+                    <img src={featuredWork.src} alt={featuredWork.title} />
+                  )}
+                </div>
+                <div className="hero-project-shade" />
+                <div className="hero-project-info">
+                  <span className="hero-project-label">FROM YOUR COLLECTION</span>
+                  <strong>{featuredWork.title}</strong>
+                  <span className="hero-project-details">
+                    {featuredWork.category}{featuredWork.creator ? ` · Created by ${featuredWork.creator}` : ""}
+                  </span>
+                </div>
+              </div>
+              {featuredWorks.length > 1 && (
+                <div className="hero-slide-controls" aria-label="Featured creation controls">
+                  <span aria-live="polite">
+                    {String(featuredIndex % featuredWorks.length + 1).padStart(2, "0")} / {String(featuredWorks.length).padStart(2, "0")}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Previous featured creation"
+                    onClick={() => setFeaturedIndex((index) => (index - 1 + featuredWorks.length) % featuredWorks.length)}
+                  >
+                    <ChevronLeft size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next featured creation"
+                    onClick={() => setFeaturedIndex((index) => (index + 1) % featuredWorks.length)}
+                  >
+                    <ChevronRight size={17} />
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="hero-art-empty">
+              <Leaf size={30} strokeWidth={1.5} aria-hidden="true" />
+              <span>THE CREATIVE ARCHIVE</span>
+              <strong>Your creations<br />will appear here.</strong>
+              <button type="button" className="hero-empty-cta" onClick={openCreateModal}>
+                <Plus size={15} /> Add a project
+              </button>
+            </div>
+          )}
         </div>
         <div className="hero-index">SCROLL TO YOUR WORK <ArrowDown size={12} /></div>
       </section>
